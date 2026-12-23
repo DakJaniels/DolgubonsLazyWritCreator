@@ -16,7 +16,7 @@ WritCreater = WritCreater or {}
 local function specialDebug(...)
 	if WritCreater.savedVarsAccountWide.bankDebug then
 		--df("[%s] " .. message, ADDON_NAME, ...)
-		d(...)
+		CHAT_ROUTER:AddSystemMessage(...)
 	end
 end
 
@@ -93,7 +93,7 @@ local function moveItem( amountRequired, bag, slot, secondTry)
 	if not FindFirstEmptySlotInBag(BAG_BACKPACK) then
 		if not saidBankIsFull then
 			saidBankIsFull = true
-			d(WritCreater.strings.fullBag)
+			CHAT_ROUTER:AddSystemMessage(WritCreater.strings.fullBag)
 		end
 		return
 	end
@@ -122,7 +122,7 @@ local function moveItem( amountRequired, bag, slot, secondTry)
 		else
 			RequestMoveItem(bag, slot, BAG_BACKPACK,emptySlot,amount)
 		end
-		d(WritCreater.strings.withdrawItem(tostring(amountRequired), GetItemLink(bag, slot,0) , math.max(0,remainingInBank - amountRequired )))
+		CHAT_ROUTER:AddSystemMessage(WritCreater.strings.withdrawItem(tostring(amountRequired), GetItemLink(bag, slot,0) , math.max(0,remainingInBank - amountRequired )))
 		return true
 	else
 		return false
@@ -346,7 +346,7 @@ local function runProcessDeposits()
 			return zo_callLater( runProcessDeposits, GetLatency()+50)
 		end
 		numItems = numItems + 1
-		d(zo_strformat(WritCreater.strings['depositGold'], WritCreater.savedVars.goldToDeposit))
+		CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['depositGold'], WritCreater.savedVars.goldToDeposit))
 		TransferCurrency(CURT_MONEY, WritCreater.savedVars.goldToDeposit, CURRENCY_LOCATION_CHARACTER,CURRENCY_LOCATION_BANK)
 		WritCreater.savedVars.goldToDeposit = 0
 		return zo_callLater( runProcessDeposits, GetLatency()+20)
@@ -356,7 +356,7 @@ local function runProcessDeposits()
 		local index = v.slot
 		local doesItemExistInSlot = Id64ToString(GetItemUniqueId(bag, index)) == v.uniqueId
 		if not doesItemExistInSlot then
-			d(zo_strformat(WritCreater.strings['depositItemMissing'],v[1]))
+			CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['depositItemMissing'],v[1]))
 			WritCreater.savedVars.depositList[k] = nil
 			numItems = numItems - 1
 		elseif DoesBagHaveSpaceFor(bankingBag, bag, index) or (canAlsoBePlacedInSubscriberBank and DoesBagHaveSpaceFor(BAG_SUBSCRIBER_BANK, bag, index)) then
@@ -366,7 +366,7 @@ local function runProcessDeposits()
 			end
 			local _=IsProtectedFunction("PickupInventoryItem") and CallSecureProtected("PickupInventoryItem",bag, index) or PickupInventoryItem(bag, index)
 			local _=IsProtectedFunction("PlaceInTransfer") and CallSecureProtected("PlaceInTransfer") or PlaceInTransfer()
-			d(zo_strformat(WritCreater.strings['depositItem'], v[1]))
+			CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['depositItem'], v[1]))
 			WritCreater.savedVars.depositList[k] = nil
 			depositedItem = true
 			numItems = numItems - 1

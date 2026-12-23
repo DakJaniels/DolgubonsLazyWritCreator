@@ -205,7 +205,7 @@ end
 local function getShortlist(...)
 	local params = {...}
 	-- no need to translate; error message
-	if #params > 3 then d("Searching for too many parameters") return end
+	if #params > 3 then CHAT_ROUTER:AddSystemMessage("Searching for too many parameters") return end
 	local searchEffects = {}
 	for i = 1, #params do
 		if params[i] % 2 == 0 then
@@ -292,7 +292,7 @@ function WritCreater.alchemyWrit(solvent, reagents, requiredItemId, quantity, cr
 			elseif factor == 16 then
 				quantity = 6
 			else
-				d(WritCreater.strings['alchemyLowPassive'])
+				CHAT_ROUTER:AddSystemMessage(WritCreater.strings['alchemyLowPassive'])
 			end
 		end
 		if GetJournalQuestType(journalIndex) == QUEST_TYPE_HOLIDAY_EVENT then
@@ -454,7 +454,7 @@ local function queueAlchemyMasterWrit(solvent, r1, r2, r3, quantity, reference, 
 	local type = typeMap[solvent]
 
 	-- local resultLink = LLC_GetEnchantingResultItemLinkByAttributes(true, level, itemId, quality)
-	d(zo_strformat(WritCreater.strings['alchemyMasterReqs'], name, type, getItemLinkFromItemId(r1), getItemLinkFromItemId(r2), getItemLinkFromItemId(r3)))
+	CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['alchemyMasterReqs'], name, type, getItemLinkFromItemId(r1), getItemLinkFromItemId(r2), getItemLinkFromItemId(r3)))
 
 end
 
@@ -523,7 +523,7 @@ function WritCreater.alchemySealedWrit(bag, slot, uniqueId)
 	local effect2 = tonumber(x[12])
 	local effect3 = tonumber(x[13])
 	if uncraftable[effect1] and uncraftable[effect2] and uncraftable[effect3] then
-		d("WARNING: The alchemy writ "..GetItemLink(bag, slot).." is uncraftable. This is a known ZOS issue that will be fixed, so hang onto it until then!")
+		CHAT_ROUTER:AddSystemMessage("WARNING: The alchemy writ "..GetItemLink(bag, slot).." is uncraftable. This is a known ZOS issue that will be fixed, so hang onto it until then!")
 		return
 	end
 	local r1, r2, r3 = findMasterWritReagents(materialId, effect1, effect2, effect3)
@@ -543,7 +543,7 @@ function WritCreater.alchemySealedWrit(bag, slot, uniqueId)
 	-- 
 end
 -- 395549
-function decodeEffects(encodedTraits)
+local function decodeEffects(encodedTraits)
 
 	local e1 = (math.floor(encodedTraits / 65536) % 64)
 	local e2 = (math.floor(encodedTraits / 256) % 64)
@@ -568,7 +568,7 @@ function WritCreater.alchemyMasterQuestAdded(journalIndex, name)
 	end
 	local effect1, effect2, effect3 = decodeEffects(encodedTraits)
 	if uncraftable[effect1] and uncraftable[effect2] and uncraftable[effect3] then
-		d("WARNING: The currently active Alchemy Writ is not craftable! This is a known ZOS bug, that they will fix in the future.")
+		CHAT_ROUTER:AddSystemMessage("WARNING: The currently active Alchemy Writ is not craftable! This is a known ZOS bug, that they will fix in the future.")
 		return
 	end
 
@@ -584,7 +584,7 @@ local function alchyScan() --- re-generates the effect map
 	PLAYER_INVENTORY:GenerateListOfVirtualStackedItems(INVENTORY_BANK, predicate, list)
 	PLAYER_INVENTORY:GenerateListOfVirtualStackedItems(INVENTORY_CRAFT_BAG, predicate, list)
 	WritCreater.alchemyList = list
-	d("Starting")
+	CHAT_ROUTER:AddSystemMessage("Starting")
 	WritCreater.reagentList = {}
 	for k, v in pairs(WritCreater.alchemyList) do
 		local itemType = GetItemType(v.bag, v.index)
@@ -610,10 +610,10 @@ local function alchyScan() --- re-generates the effect map
 			v[i][3] = WritCreater.effectNumbers[v[i][1]]
 			v[i][4] = WritCreater.effectNumbers[v[i][2]]
 			if v[i][3] == nil then
-				d(v.link.." "..i.." "..v[i][1].." main effect has no number")
+				CHAT_ROUTER:AddSystemMessage(v.link.." "..i.." "..v[i][1].." main effect has no number")
 			end
 			if v[i][4] == nil then
-				d(v.link.." ".. i.." "..v[i][2].." counter has no number")
+				CHAT_ROUTER:AddSystemMessage(v.link.." ".. i.." "..v[i][2].." counter has no number")
 			end
 			-- local dif = v[i][3] - v[i][4]
 			-- if dif ~= 1 and dif ~= -1 then
@@ -633,7 +633,7 @@ local function alchyScan() --- re-generates the effect map
 			end
 		end
 		out = out.."},"
-		d(out)
+		CHAT_ROUTER:AddSystemMessage(out)
 	end
 end
 

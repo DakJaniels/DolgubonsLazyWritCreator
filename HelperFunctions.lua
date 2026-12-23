@@ -102,7 +102,7 @@ local function welcomePlayerToHouse()
     if houseToUse and GetCurrentHouseOwner() == houseToUse.displayName and GetCurrentZoneHouseId()==houseToUse.houseId then
         displayGreeting(houseToUse.greeting, houseToUse.subheading)
         if houseToUse.chatMessage and houseToUse.chatMessage~="" then
-            d(houseToUse.chatMessage)
+            CHAT_ROUTER:AddSystemMessage(houseToUse.chatMessage)
         end
         houseToUse = nil
         EVENT_MANAGER:UnregisterForEvent(WritCreater.name.."_houseWelcome", EVENT_PLAYER_ACTIVATED )
@@ -119,7 +119,7 @@ end
 
 function WritCreater.outputMissingTranslations()
     for k , v in pairs(WritCreater.missingTranslations) do
-        d(zo_strformat("[<<1>>] = <<2>>", k, v[2]))
+        CHAT_ROUTER:AddSystemMessage(zo_strformat("[<<1>>] = <<2>>", k, v[2]))
     end
 end
 

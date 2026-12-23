@@ -177,7 +177,7 @@ local function lootHookNoSave(boxType, itemLink, quantity)
 	elseif specializedType == SPECIALIZED_ITEMTYPE_CONTAINER_STYLE_PAGE then
 		lootOutput(itemLink, nil, quantity, isSpecialBox)
 	elseif itemId == 115028 then
-		d(WritCreater.strings['aethericCipherCongrats'])
+		CHAT_ROUTER:AddSystemMessage(WritCreater.strings['aethericCipherCongrats'])
 	elseif quality>=ITEM_FUNCTIONAL_QUALITY_ARCANE then
 		lootOutput(itemLink, nil, quantity, isSpecialBox)
 	elseif itemId == 56863 or itemId == 56862 then
@@ -285,6 +285,7 @@ local function OnLootUpdated(event)
 
 	local lootInfo = {GetLootTargetInfo()}
 	local writRewardNames = WritCreater.boxNames
+	local writRewardIds = WritCreater.rewardBoxes
 	if lootInfo[1] == "" and ((GetGameTimeMilliseconds() - cooldown) < 1000 )then
 		-- zo_callLater(EndLooting, 100)
 		return true
@@ -326,9 +327,9 @@ local function OnLootUpdated(event)
 			if numLootTransmute==0 or numTransmute + numLootTransmute <=GetMaxPossibleCurrency( 5 , CURRENCY_LOCATION_ACCOUNT) then
 				if numLootTransmute > 0 then
 
-					d(zo_strformat(WritCreater.strings['transmuteLooted'] , numLootTransmute , (numTransmute + numLootTransmute)))
+					CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['transmuteLooted'] , numLootTransmute , (numTransmute + numLootTransmute)))
 					if GetMaxPossibleCurrency( 5 , CURRENCY_LOCATION_ACCOUNT) - 100 < numTransmute + numLootTransmute then
-						d(WritCreater.strings['transmuteLimitApproach'])
+						CHAT_ROUTER:AddSystemMessage(WritCreater.strings['transmuteLimitApproach'])
 					end
 				end
 				LootAll()
@@ -345,7 +346,7 @@ local function OnLootUpdated(event)
 					containerHasTransmute[lastInteractedSlot] = true
 					WritCreater:GetSettings().transmuteBlock[Id64ToString(GetItemUniqueId(1, lastInteractedSlot))] = numLootTransmute
 				end
-				d(zo_strformat(WritCreater.strings['transmuteLimitHit'],numLootTransmute))
+				CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['transmuteLimitHit'],numLootTransmute))
 				EndLooting()
 			end
 		else
@@ -412,10 +413,10 @@ SLASH_COMMANDS['/transmuteboxtotal'] = function() -- I dunno if people use this?
 				sum = sum + numTransmutes
 				toonSum = toonSum + numTransmutes
 			end
-			d("Total transmutes for "..tostring(v["$LastCharacterName"]).." : "..toonSum)
+			CHAT_ROUTER:AddSystemMessage("Total transmutes for "..tostring(v["$LastCharacterName"]).." : "..toonSum)
 		end
 	end
-	d("Total transmutes for account : "..sum)
+	CHAT_ROUTER:AddSystemMessage("Total transmutes for account : "..sum)
 end
 
 
@@ -455,7 +456,7 @@ function WritCreater.countContainers()
 	for i = 1, GetBagSize(BAG_BACKPACK) do
 		if isContainerOpenable(BAG_BACKPACK, i) then
 			if not WritCreater.boxNames[GetItemName(BAG_BACKPACK, i)] then
-				d(GetItemName(BAG_BACKPACK, i))
+				CHAT_ROUTER:AddSystemMessage(GetItemName(BAG_BACKPACK, i))
 			elseif WritCreater.boxNames[GetItemName(BAG_BACKPACK, i)][2]>0 or WritCreater:GetSettings().lootJubileeBoxes then
 				count = count + 1
 			end
@@ -644,7 +645,7 @@ function rewardActionHandle(link, bag, slot, changeAmount)
 
 				-- d("Do nothing")
 			elseif action == 2 then
-				d(zo_strformat(WritCreater.strings['lootingDeposit'], link))
+				CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['lootingDeposit'], link))
 				table.insert(pendingItemActions, {link, 2, bag, slot, changeAmount})
 				local id64 = GetItemUniqueId(bag, slot)
 				local id64String = Id64ToString(id64)
@@ -664,11 +665,11 @@ function rewardActionHandle(link, bag, slot, changeAmount)
 			elseif action == 3 then
 				SetItemIsJunk(bag, slot, true)
 				WritCreater.savedVarsAccountWide.junkedItems[Id64ToString(GetItemUniqueId(bag, slot))] = true
-				d(zo_strformat(WritCreater.strings['lootingMarkJunk'], link))
+				CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['lootingMarkJunk'], link))
 				WritCreater.savedVars.hasJunk = true
 			elseif action == 4 then
 				 DestroyItem(bag , slot)
-				 d(zo_strformat(WritCreater.strings['lootingDestroyItem'], link))
+				 CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['lootingDestroyItem'], link))
 			elseif action == 5 then
 				local id64 = GetItemUniqueId(bag, slot)
 				local id64String = Id64ToString(id64)
@@ -679,7 +680,7 @@ function rewardActionHandle(link, bag, slot, changeAmount)
 					["slot"] = slot,
 					["timestamp"] = GetTimeStamp()
 				}
-				d(zo_strformat(WritCreater.strings['lootingDeconItem'], link))
+				CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['lootingDeconItem'], link))
 				WritCreater.LLCInteractionDeconstruct:DeconstructSmithingItem(bag, slot, true, id64String)
 			end
 			-- 1 nothing
@@ -753,7 +754,7 @@ local function slotUpdateHandler(event, bag, slot, isNew,_,reason,changeAmount,.
 
 					-- d("Do nothing")
 				elseif action == 2 then
-					d(zo_strformat(WritCreater.strings['lootingDeposit'], link))
+					CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['lootingDeposit'], link))
 					table.insert(pendingItemActions, {link, 2, bag, slot, changeAmount})
 					local id64 = GetItemUniqueId(bag, slot)
 					local id64String = Id64ToString(id64)
@@ -773,11 +774,11 @@ local function slotUpdateHandler(event, bag, slot, isNew,_,reason,changeAmount,.
 				elseif action == 3 then
 					SetItemIsJunk(bag, slot, true)
 					WritCreater.savedVarsAccountWide.junkedItems[Id64ToString(GetItemUniqueId(bag, slot))] = true
-					d(zo_strformat(WritCreater.strings['lootingMarkJunk'], link))
+					CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['lootingMarkJunk'], link))
 					WritCreater.savedVars.hasJunk = true
 				elseif action == 4 then
 					 DestroyItem(bag , slot)
-					 d(zo_strformat(WritCreater.strings['lootingDestroyItem'], link))
+					 CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['lootingDestroyItem'], link))
 				elseif action == 5 then
 					local id64 = GetItemUniqueId(bag, slot)
 					local id64String = Id64ToString(id64)
@@ -788,7 +789,7 @@ local function slotUpdateHandler(event, bag, slot, isNew,_,reason,changeAmount,.
 						["slot"] = slot,
 						["timestamp"] = GetTimeStamp()
 					}
-					d(zo_strformat(WritCreater.strings['lootingDeconItem'], link))
+					CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['lootingDeconItem'], link))
 					WritCreater.LLCInteractionDeconstruct:DeconstructSmithingItem(bag, slot, true, id64String)
 				end
 				-- 1 nothing
@@ -872,7 +873,7 @@ function WritCreater.LootHandlerInitialize()
 				WritCreater.savedVars.deconstructList[k] = nil
 			elseif Id64ToString(GetItemUniqueId(v.bag, v.slot)) == v.uniqueId then
 				local link = GetItemLink(v.bag, v.slot)
-				d(zo_strformat(WritCreater.strings['lootingDeconItem'], link))
+				CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['lootingDeconItem'], link))
 				WritCreater.LLCInteractionDeconstruct:DeconstructSmithingItem(v.bag, v.slot, true, k)
 			end
 		end
@@ -888,7 +889,7 @@ function WritCreater.LootHandlerInitialize()
 			end
 		end
 		if numDeposits > 0 then
-			d(zo_strformat(WritCreater.strings['lootingDeposit'], numDeposits))
+			CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['lootingDeposit'], numDeposits))
 			
 		end
 		EVENT_MANAGER:UnregisterForEvent(WritCreater.name.."Deconstruct", EVENT_PLAYER_ACTIVATED)

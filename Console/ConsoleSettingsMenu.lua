@@ -35,7 +35,7 @@ function WritCreater.initializeSettingsMenu()
         -- allowDefaults = true, --will allow users to reset the settings to default values
         allowRefresh = true, --if this is true, when one of settings is changed, all other settings will be checked for state change (disable/enable)
         defaultsFunction = function() --this function is called when allowDefaults is true and user hit the reset button
-            d("Reset")
+            CHAT_ROUTER:AddSystemMessage("Reset")
         end,
     }
     local settingsMenuName = "|c8080FFDolgubon's Lazy Writ Crafter|r"
@@ -199,7 +199,7 @@ function WritCreater.initializeSettingsMenu()
                 if value  then
                     for i = 1, 25 do WritCreater.MasterWritsQuestAdded(1, i,GetJournalQuestName(i)) end
                 else
-                    d(WritCreater.strings['masterWritQueueCleared'])
+                    CHAT_ROUTER:AddSystemMessage(WritCreater.strings['masterWritQueueCleared'])
                 end
             end,
         },

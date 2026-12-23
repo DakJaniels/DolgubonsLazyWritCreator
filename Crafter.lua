@@ -918,7 +918,7 @@ local function singleProvisioningCondition(questIndex, craftLinks, autocraft, co
 			if factor == 4 then
 				quantity = 25
 			else
-				d(WritCreater.strings['alchemyLowPassive'])
+				CHAT_ROUTER:AddSystemMessage(WritCreater.strings['alchemyLowPassive'])
 			end
 		end
 		local resultTable = WritCreater.LLCInteraction:CraftProvisioningItemByResultItemId(foodId, quantity, autocraft, "dlwcProvisioning")
@@ -981,7 +981,7 @@ local function craftCheck(eventcode, station)
 	local currentAPIVersionOfAddon = 101051
 
 	if GetAPIVersion() > currentAPIVersionOfAddon and GetWorldName()~="PTS" and not updateWarningShown then 
-		d("The game has loaded an old version of Writ Crafter from somewhere on your system. If you think you have updated, One Drive may be causing issues") 
+		CHAT_ROUTER:AddSystemMessage("The game has loaded an old version of Writ Crafter from somewhere on your system. If you think you have updated, One Drive may be causing issues") 
 		out("The game has loaded an old version of Writ Crafter from somewhere on your system. If you think you have updated, One Drive may be causing issues")
 		ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.GENERAL_ALERT_ERROR ,"The game has loaded an old version of Writ Crafter from somewhere on your system. If you think you have updated, One Drive may be causing issues")
 		DolgubonsWritsBackdropCraft:SetHidden(true)
@@ -992,7 +992,7 @@ local function craftCheck(eventcode, station)
 
 	if GetAPIVersion() > currentAPIVersionOfAddon and GetDisplayName()=="@Dolgubon" and GetWorldName()=="PTS"  then 
 		for i = 1 , 20 do 
-			d("Set a reminder to change the API version of addon in function temporarycraftcheckerjustbecause (smithing.lua) when the game update comes out.") 
+			CHAT_ROUTER:AddSystemMessage("Set a reminder to change the API version of addon in function temporarycraftcheckerjustbecause (smithing.lua) when the game update comes out.") 
 			out("Set a reminder to change the API version of addon in function temporarycraftcheckerjustbecause (smithing.lua) when the game update comes out.")
 			out = function() end
 			DolgubonsWrits:SetHidden(false)
@@ -1001,7 +1001,7 @@ local function craftCheck(eventcode, station)
 
 	if WritCreater.needTranslations and showOnce and GetTimeStamp()<1590361774 then
 		showOnce = false
-		d("Writ Crafter needs translations for your language! If you're willing to provide translations, you can type /writCrafterTranslations to be taken to a list of needed translations.")
+		CHAT_ROUTER:AddSystemMessage("Writ Crafter needs translations for your language! If you're willing to provide translations, you can type /writCrafterTranslations to be taken to a list of needed translations.")
 	end
 
 	local writs
@@ -1118,17 +1118,17 @@ if false then
 	local exTable = {}
 	function exTable.dotCall(...)
 		-- If you define or call a function with a dot, then there is no self.
-		d(self) -- outputs nil
+		CHAT_ROUTER:AddSystemMessage(tostring(self)) -- outputs nil
 	end
 	function exTable:colonCall(...)
 		-- But if you define or call a function with a colon, then the table containing the function is self
-		d(self) -- outputs exTable
+		CHAT_ROUTER:AddSystemMessage(tostring(self)) -- outputs exTable
 	end
 	-- You can also define a function with an explicit self argument
 	-- Behind the senes, this function definition is exactly the same as the colonCall function!
 	-- Since it's the same, it can help to mentally translate any function definition with a colon to this format
 	function exTable.equivalentDotCall(self, ...)
-		d(self) -- outputs self, whatever that is
+		CHAT_ROUTER:AddSystemMessage(tostring(self)) -- outputs self, whatever that is
 	end
 
 	-- And, since it's the same, you can call both of them with a colon, and it'll do the same thing:

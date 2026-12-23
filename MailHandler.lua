@@ -10,7 +10,7 @@ local currentWorkingMail
 local function lootMails()
 	if #hirelingMails == 0 then
 		-- CloseMailbox()
-		d(WritCreater.strings['mailComplete'])
+		CHAT_ROUTER:AddSystemMessage(WritCreater.strings['mailComplete'])
 		return
 	else
 		local mailId = hirelingMails[1]
@@ -56,7 +56,7 @@ local function  findLootableMails()
 	end
 
 	if #hirelingMails > 0 then
-		d(zo_strformat(WritCreater.strings['mailNumLoot'], #hirelingMails))
+		CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['mailNumLoot'], #hirelingMails))
 		zo_callLater(lootMails, math.max(GetLatency()+10, 300))
 	else
 		EVENT_MANAGER:UnregisterForEvent(WritCreater.name.."mailbox", EVENT_MAIL_READABLE)

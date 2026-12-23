@@ -469,7 +469,7 @@ local function OnQuestAdded(eventId, questIndex)
 	local rejectedMat = rejectQuest(questIndex)
 	if rejectedMat then
 
-		d(zo_strformat(WritCreater.strings['abandonQuestBanItem'], GetJournalQuestName(questIndex), rejectedMat))
+		CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['abandonQuestBanItem'], GetJournalQuestName(questIndex), rejectedMat))
 		zo_callLater(function() AbandonQuest(questIndex) end , 500)
 		return
 	end
@@ -531,7 +531,7 @@ function WritCreater.InitializeQuestHandling()
 	local original = AcceptOfferedQuest
 	AcceptOfferedQuest = function()
 		if string.find(GetOfferedQuestInfo(), completionStrings["Rolis Hlaalu"]) and WritCreater:GetSettings().preventMasterWritAccept then 
-			d(WritCreater.strings.masterWritSave)  
+			CHAT_ROUTER:AddSystemMessage(WritCreater.strings.masterWritSave)  
 		elseif string.find(GetOfferedQuestInfo(), completionStrings["Rolis Hlaalu"]) and not lastSlotCraftable then
 			if not craftableAlchemy then
 				ZO_Alert(UI_ALERT_CATEGORY_ERROR, SOUNDS.GENERAL_ALERT_ERROR ,"Lazy Writ Crafter™: This alchemy writ is uncraftable. This is a known ZOS issue that will be fixed, so hang onto it until then!")

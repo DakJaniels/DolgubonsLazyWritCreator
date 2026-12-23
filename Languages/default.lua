@@ -90,7 +90,7 @@ end
 
 -- Note for translators: I recommend translating this first dailyResetFunction only and skipping+removing the second dailyResetFunction.
 local function dailyResetFunction(till) 
-	d(zo_strformat("<<1>> hours and <<2>> minutes until the daily reset.",till["hour"],till["minute"])) 
+	CHAT_ROUTER:AddSystemMessage(zo_strformat("<<1>> hours and <<2>> minutes until the daily reset.",till["hour"],till["minute"])) 
 end
 
 local function dailyResetFunction(till, stamp)
@@ -485,9 +485,9 @@ function WritCreater.sortMissingTranslations()
 				for j = 1, #v[2] do
 					s = s..v[2][j].." , "
 				end
-				d(v[1].." : "..s)
+				CHAT_ROUTER:AddSystemMessage(v[1].." : "..s)
 			else
-				d(v[1].." : "..tostring(v[2]))
+				CHAT_ROUTER:AddSystemMessage(v[1].." : "..tostring(v[2]))
 			end
 		end
 	end

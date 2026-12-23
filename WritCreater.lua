@@ -17,7 +17,7 @@
 
 --local d = function() for i = 1, #abc do end end
 --test
-local dbug = function(...) d(...) end
+local dbug = function(...) CHAT_ROUTER:AddSystemMessage(tostring(...)) end
 WritCreater = WritCreater or {}
 WritCreater.name = "DolgubonsLazyWritCreator"
 
@@ -331,7 +331,7 @@ function WritCreater.resetSettings()
 		WritCreater.savedVarsAccountWide.accountWideProfile = WritCreater.default
 	end
 
-	d("settings reset")
+	CHAT_ROUTER:AddSystemMessage("settings reset")
 end
 
 WritCreater.settings["panel"] =  
@@ -513,6 +513,7 @@ local function writSearch()
 	for i=1 , 25 do
 		local itemId
 		local craftType = 0
+		local _
 		for j = 1, 5 do
 			if craftType == 0 then
 				itemId,_,craftType = GetQuestConditionItemInfo(i,1,j)
@@ -871,7 +872,7 @@ local function initializeLibraries()
 		)
 	WritCreater.LLCInteractionDeconstruct = LibLazyCrafting:AddRequestingAddon(WritCreater.name.."Deconstruct", true, function(event, station, result)
 		if result and result.type == "deconstruct" then
-			d(zo_strformat(WritCreater.strings['deconstructSuccess'], result.ItemLink))
+			CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings['deconstructSuccess'], result.ItemLink))
 			WritCreater.savedVars.deconstructList[result.itemStringUniqueId] = nil
 			return
 		end
@@ -1000,6 +1001,7 @@ end--]]
 
 function WritCreater.OnAddOnLoaded(event, addonName)
 	if addonName == WritCreater.name then
+		EVENT_MANAGER:UnregisterForEvent(WritCreater.name, EVENT_ADD_ON_LOADED)
 		WritCreater:Initialize()
 	end
 end

@@ -203,12 +203,12 @@ function RewardsScroll:SetupEntry(control, data)
 					name:SetText("")
 				elseif type(data[craft].item ) == "number" then
 					if not data[craft].item then
-						d(data[craft].amount)
+						CHAT_ROUTER:AddSystemMessage(tostring(data[craft].amount))
 					end
 					name:SetText(getItemLinkFromItemId(data[craft].item))
 				else
 					if not data[craft].item then
-						d(data[craft])
+						CHAT_ROUTER:AddSystemMessage(tostring(data[craft]))
 					end
 					name:SetText(data[craft].item)
 				end

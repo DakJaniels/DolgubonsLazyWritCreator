@@ -20,18 +20,18 @@ if true then
 		if not WritCreater.writCompleteStrings then 
 			local language = GetCVar("language.2")
 			if validLanguages[language] == nil then
-				d("Dolgubon's Lazy Writ Crafter: Your language is not fully supported for this addon. Some features may not work as expected. If you are looking to translate the addon, check the lang/en.lua file for more instructions.")
+				CHAT_ROUTER:AddSystemMessage("Dolgubon's Lazy Writ Crafter: Your language is not fully supported for this addon. Some features may not work as expected. If you are looking to translate the addon, check the lang/en.lua file for more instructions.")
 			elseif validLanguages[language] == false then
-				d("Dolgubon's Lazy Writ Crafter: The Localization file could not be loaded.")
-				d("Troubleshooting:")
-				d("1. Your language is supported by a patch for the Writ Crafter. Please make sure you have downloaded the appropriate patch")
-				d("2. Uninstall and then reinstall the Writ Crafter, and the patch")
-				d("3. If you still have issues, contact the author of the patch")
+				CHAT_ROUTER:AddSystemMessage("Dolgubon's Lazy Writ Crafter: The Localization file could not be loaded.")
+				CHAT_ROUTER:AddSystemMessage("Troubleshooting:")
+				CHAT_ROUTER:AddSystemMessage("1. Your language is supported by a patch for the Writ Crafter. Please make sure you have downloaded the appropriate patch")
+				CHAT_ROUTER:AddSystemMessage("2. Uninstall and then reinstall the Writ Crafter, and the patch")
+				CHAT_ROUTER:AddSystemMessage("3. If you still have issues, contact the author of the patch")
 			else
-				d("Dolgubon's Lazy Writ Crafter: The Localization file could not be loaded.")
-				d("Troubleshooting:")
-				d("1. Try to uninstall and then reinstall the addon")
-				d("2. If the error persists, contact @Dolgubon in-game or at tinyurl.com/WritCrafter")
+				CHAT_ROUTER:AddSystemMessage("Dolgubon's Lazy Writ Crafter: The Localization file could not be loaded.")
+				CHAT_ROUTER:AddSystemMessage("Troubleshooting:")
+				CHAT_ROUTER:AddSystemMessage("1. Try to uninstall and then reinstall the addon")
+				CHAT_ROUTER:AddSystemMessage("2. If the error persists, contact @Dolgubon in-game or at tinyurl.com/WritCrafter")
 			end
 		end
 		EVENT_MANAGER:UnregisterForEvent("WritCrafterLocalizationError", EVENT_PLAYER_ACTIVATED)
@@ -566,7 +566,7 @@ end, 500)
 	-- end
 	SLASH_COMMANDS['/resetcheeseprogress'] = function(text)
 		local numComplete = tonumber(text) or 2
-		d("resetting to # "..numComplete)
+		CHAT_ROUTER:AddSystemMessage("resetting to # "..numComplete)
 		for i = 1, #timedActivityData do
 			WritCreater.savedVarsAccountWide.applicationProgress[timedActivityData[i].svkey] = 0
 		end

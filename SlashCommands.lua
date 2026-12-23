@@ -19,7 +19,7 @@ local function dailyReset()
 
 	till["hour"],till["minute"] =  WritCreater.dailyReset()
 	local output = WritCreater.strings.dailyreset(till, stamp)
-	d(output)
+	CHAT_ROUTER:AddSystemMessage(output)
 end
 
 -- countSurveys counts how many surveys the user has in their bank and inventory
@@ -109,7 +109,7 @@ local function countSurveys()
                 -- d(""..GetItemLink(bankNum, i).." : "..count)
                 detailedCount[surveyType] = detailedCount[surveyType] + count
                 if surveyType == 8 then
-                	d("Could not determine survey type for "..GetItemLink(bankNum, i))
+                	CHAT_ROUTER:AddSystemMessage("Could not determine survey type for "..GetItemLink(bankNum, i))
                 end
                 if bankNum == BAG_BACKPACK then
                 	bagCounts["inventory"][surveyType] = bagCounts["inventory"][surveyType] + count
@@ -125,18 +125,18 @@ local function countSurveys()
         end
     end
     if storageIncluded then
-    	d(WritCreater.strings.includesStorage(1))
-    	d(zo_strformat(WritCreater.strings.countSurveys,total.overall).." (Inventory : "..total["inventory"].." , Bank : "..total["bank"].." Storage : "..total["storage"]..")")
+    	CHAT_ROUTER:AddSystemMessage(WritCreater.strings.includesStorage(1))
+    	CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings.countSurveys,total.overall).." (Inventory : "..total["inventory"].." , Bank : "..total["bank"].." Storage : "..total["storage"]..")")
 	else
-		d(zo_strformat(WritCreater.strings.countSurveys,total.overall).." (Inventory : "..total["inventory"].." , Bank : "..total["bank"]..")")
+		CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings.countSurveys,total.overall).." (Inventory : "..total["inventory"].." , Bank : "..total["bank"]..")")
     end
     
     for i = 1, 7 do
     	if detailedCount[i] >0 then
     		if storageIncluded then
-    			d(names[i].." : "..detailedCount[i] .. " (Inventory : "..bagCounts["inventory"][i].." , Bank : "..bagCounts["bank"][i].." Storage : "..bagCounts["storage"][i]..")")
+    			CHAT_ROUTER:AddSystemMessage(names[i].." : "..detailedCount[i] .. " (Inventory : "..bagCounts["inventory"][i].." , Bank : "..bagCounts["bank"][i].." Storage : "..bagCounts["storage"][i]..")")
     		else
-    			d(names[i].." : "..detailedCount[i] .. " (Inventory : "..bagCounts["inventory"][i].." , Bank : "..bagCounts["bank"][i]..")")
+    			CHAT_ROUTER:AddSystemMessage(names[i].." : "..detailedCount[i] .. " (Inventory : "..bagCounts["inventory"][i].." , Bank : "..bagCounts["bank"][i]..")")
     		end
     	end
     end
@@ -183,7 +183,7 @@ local function countVouchers()
         end
     end
     if storageIncluded then
-    	d(WritCreater.strings.includesStorage(2))
+    	CHAT_ROUTER:AddSystemMessage(WritCreater.strings.includesStorage(2))
     end
     local names = WritCreater.langWritNames()
 	if WritCreater.lang == "fr" then
@@ -191,9 +191,9 @@ local function countVouchers()
 		names[CRAFTING_TYPE_ENCHANTING] = "alchimiste"
 	end
     for k, v in pairs(craftTotals) do 
-    	d(names[k].." : "..v.." ("..sealedTotals[k].." sealed writs)")
+    	CHAT_ROUTER:AddSystemMessage(names[k].." : "..v.." ("..sealedTotals[k].." sealed writs)")
     end
-    d(zo_strformat(WritCreater.strings.countVouchers,total).." ("..totalSealed.." sealed writs)")
+    CHAT_ROUTER:AddSystemMessage(zo_strformat(WritCreater.strings.countVouchers,total).." ("..totalSealed.." sealed writs)")
     
 end
 
@@ -221,8 +221,8 @@ local function outputStats(showChances)
 	end
 	for k, v in pairs(WritCreater.savedVarsAccountWide["rewards"]) do 
 		if type(v) == "table" and WritCreater.writNames[k] then
-			d("--------------------------------")
-			d(WritCreater.writNames[k].." Stats")
+			CHAT_ROUTER:AddSystemMessage("--------------------------------")
+			CHAT_ROUTER:AddSystemMessage(WritCreater.writNames[k].." Stats")
 			local numberOfWritType = v.num
 			for statType, stats in pairs(v) do 
 				if stats==0 then
@@ -230,35 +230,35 @@ local function outputStats(showChances)
 					for quality, amount in pairs(stats) do
 						if amount~=0 then
 							if showChances then
-								d(quality.." recipes: 1 in "..round(numberOfWritType/amount, 2))
+								CHAT_ROUTER:AddSystemMessage(quality.." recipes: 1 in "..round(numberOfWritType/amount, 2))
 							else
-								d(quality.." recipes: "..amount)
+								CHAT_ROUTER:AddSystemMessage(quality.." recipes: "..amount)
 							end
 						end
 					end
 				else
 					if type(statType)=="number" then
 						if showChances then
-							d(getItemLinkFromItemId(statType)..": 1 in "..round(numberOfWritType/stats, 2))
+							CHAT_ROUTER:AddSystemMessage(getItemLinkFromItemId(statType)..": 1 in "..round(numberOfWritType/stats, 2))
 						else
-							d(getItemLinkFromItemId(statType)..": "..tostring(stats))
+							CHAT_ROUTER:AddSystemMessage(getItemLinkFromItemId(statType)..": "..tostring(stats))
 						end
 					else
 						if showChances and statType~="num" then
-							d(statType..": 1 in "..round(numberOfWritType/stats, 2))
+							CHAT_ROUTER:AddSystemMessage(statType..": 1 in "..round(numberOfWritType/stats, 2))
 						else
-							d(statType..": "..tostring(stats))
+							CHAT_ROUTER:AddSystemMessage(statType..": "..tostring(stats))
 						end
 					end
 				end
 			end
 		elseif type(v)=="function" then
 		else
-			d(k..": "..tostring(v))
+			CHAT_ROUTER:AddSystemMessage(k..": "..tostring(v))
 		end
 	end
 	local daysSinceReset = math.floor((GetTimeStamp() - WritCreater.savedVarsAccountWide.timeSinceReset)/86400*100)/100
-	d("Total Writs Completed: "..WritCreater.savedVarsAccountWide.total.." in the past "..tostring(daysSinceReset).." days")
+	CHAT_ROUTER:AddSystemMessage("Total Writs Completed: "..WritCreater.savedVarsAccountWide.total.." in the past "..tostring(daysSinceReset).." days")
 end
 WritCreater.ShowStatsWindow = function() outputStats(false) end
 -- Resets the user's writ reward statistics
@@ -270,7 +270,7 @@ local function resetStats()
 	WritCreater.savedVarsAccountWide.total = 0
 	WritCreater.savedVarsAccountWide.totalGold = 0
 	WritCreater.updateList()
-	d("Writ statistics reset.")
+	CHAT_ROUTER:AddSystemMessage("Writ statistics reset.")
 end
 
 -- Resets the user's character specific settings
@@ -282,7 +282,7 @@ local function resetSettings()
 		WritCreater.savedVarsAccountWide.accountWideProfile = WritCreater.default
 	end
 
-	d("settings reset")
+	CHAT_ROUTER:AddSystemMessage("settings reset")
 end
 
 -- Activates the debug mode. Debug mode is not comprehensive. It mainly only works in the crafting functions of master writs
@@ -290,21 +290,21 @@ end
 local function activateDebug(str)
 	if string.lower(str) == "bank" then
 		WritCreater.savedVarsAccountWide.bankDebug = not WritCreater.savedVarsAccountWide.bankDebug 
-		d("Bank debug is "..tostring( WritCreater.savedVarsAccountWide.bankDebug) )
+		CHAT_ROUTER:AddSystemMessage("Bank debug is "..tostring( WritCreater.savedVarsAccountWide.bankDebug) )
 	elseif string.lower(str) == "delay" then
 		WritCreater.savedVarsAccountWide.masterDebugDelay = not WritCreater.savedVarsAccountWide.masterDebugDelay
-		d("Delay debug is "..tostring( WritCreater.savedVarsAccountWide.bankDebug) )
+		CHAT_ROUTER:AddSystemMessage("Delay debug is "..tostring( WritCreater.savedVarsAccountWide.bankDebug) )
 	else
 		
 		WritCreater:GetSettings().debug = not WritCreater:GetSettings().debug 
-		d("Craft Debug is ".. tostring(WritCreater:GetSettings().debug))
+		CHAT_ROUTER:AddSystemMessage("Craft Debug is ".. tostring(WritCreater:GetSettings().debug))
 	end
 end
 
 -- Abandons all writs
 
 local function abandonWrits()
-	local a = WritCreater.writSearch() d("Abandon Ship!!!") for i, v in pairs(a) do AbandonQuest(a[i]) end
+	local a = WritCreater.writSearch() CHAT_ROUTER:AddSystemMessage("Abandon Ship!!!") for i, v in pairs(a) do AbandonQuest(a[i]) end
 end
 
 -- Outputs the indexes of all the writs the user has. This is another debug function. It has not been used in a while, but 
@@ -314,7 +314,7 @@ end
 local function findWrits(params)
 	local locations = WritCreater.writSearch()
 	for key, index in pairs(locations) do
-		d(GetJournalQuestName(index).." has journal index : "..index)
+		CHAT_ROUTER:AddSystemMessage(GetJournalQuestName(index).." has journal index : "..index)
 	end
 end--]]
 
@@ -371,7 +371,7 @@ if GetDisplayName() == "@Dolgubon" or GetDisplayName() == "@Dolgubonn" then
 	-- SLASH_COMMANDS['/console'] = function()  local newVal = ZO_IsConsoleOrGameCoreUI()and "0" or "1" SetCVar("ForceConsoleFlow.2",newVal) end
 	SLASH_COMMANDS['/dlwcstatwindowdebug'] = activateStatWindowDebug
 	SLASH_COMMANDS['/dlwcdebug'] = activateDebug
-	SLASH_COMMANDS['/listquest'] = function() for i = 1, 25 do local n = GetJournalQuestName(i) if n~="" then d(i..": "..n) end end end
+	SLASH_COMMANDS['/listquest'] = function() for i = 1, 25 do local n = GetJournalQuestName(i) if n~="" then CHAT_ROUTER:AddSystemMessage(i..": "..n) end end end
 	SLASH_COMMANDS['/lang'] = function(newLang) newLang = newLang=="" and "en" or newLang SetCVar("language.2",newLang) end
 	SLASH_COMMANDS['/findwrit'] = findWrits
 	SLASH_COMMANDS['/quit'] = Quit

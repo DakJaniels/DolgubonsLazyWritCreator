@@ -603,9 +603,9 @@ function WritCreater.sortMissingTranslations()
 				for j = 1, #v[2] do
 					s = s..v[2][j].." , "
 				end
-				d(v[1].." : "..s)
+				CHAT_ROUTER:AddSystemMessage(v[1].." : "..s)
 			else
-				d(v[1].." : "..tostring(v[2]))
+				CHAT_ROUTER:AddSystemMessage(v[1].." : "..tostring(v[2]))
 			end
 		end
 	end
