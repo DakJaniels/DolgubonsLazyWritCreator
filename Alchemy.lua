@@ -19,49 +19,52 @@ local prices = {
 	[30157] = 60,
 	[30148] = 30,
 	[30160] = 200,
-	[77585] = 60,
+	[77585] = 60, -- Butterfly Wing
 	[150669] = 380,
 	[139020] = 300, 
 	[30164] = 900,
 	[30161] = 80,
-	[150672] = 125,
+	[150672] = 125, -- Crimson Nirnroot
 	[150789] = 99,
 	[150731] = 2300,
-	[150671] = 2200,
-	[30162] = 60,
+	[150671] = 2200, -- Dragon Rheum
+	[30162] = 60, -- dragonthorn
 	[30151] = 60,
 	[77587] = 45,
 	[30156] = 60,
-	[30158] = 60,
+	[30158] = 60, -- lady's smock
 	[30155] = 70,
 	[30163] = 160,
 	[77591] = 540,
 	[30153] = 50,
 	[77590] = 80,
-	[30165] = 40,
+	[30165] = 40, -- Nirnroot
 	[139019] = 930,
 	[77589] = 250,
-	[77584] = 60,
-	[30149] = 70,
-	[77581] = 590,
+	[77584] = 60, -- Spider Egg
+	[30149] = 70, -- Stinkhorn
+	[77581] = 590, -- Torchbug Thorax
 	[150670] = 200,
 	[30152] = 450, 
-	[30166] = 45,
+	[30166] = 45, -- water hyacinth
 	[30154] = 36,
-	[30159] = 52,
+	[30159] = 52, -- Wormwood
 	-- new with update 51 - no idea what the prices will be, so we'll just price it out of algo for now
-	[224357] = 5000,
+	[224357] = 5000, -- Cultivated Cryptpot
 	[224358] = 5000,
 	[224359] = 5000,
 	[224360] = 5000,
 }
+WritCreater.alchemyDefaultPrices = prices
 
 
-WritCreater.effectMap = {
+
+--- /script local a = {} for k, v in pairs(reagentInfo) do for eff, par in pairs(v) do local n = WritCreater.effectMap[eff+(par==1 and 0 or 1)] a[n] = (a[n] or 0) + 1 end end d(a)
+WritCreater.effectMap = { -- table not actually used
   [1] = "Restore Health",
   [2] = "Ravage Health",
-  [3] = "Restore Magicka", -- check
-  [4] = "Ravage Magicka", -- check
+  [3] = "Restore Magicka",
+  [4] = "Ravage Magicka",
   [5] = "Restore Stamina",
   [6] = "Ravage Stamina",
   [7] = "Increase Spell Resist",
@@ -90,6 +93,12 @@ WritCreater.effectMap = {
   [30] = "Defile",
   [31] = "Heroism",
   [32] = "Timidity",
+	[33] = "Damage Shield",
+	[34] = "Heal Absorption",
+	[35] = "Force",
+	[36] = "Enervation",
+	[37] = "Mending",
+	[38] = "Vexation",
 }
 
 
@@ -171,6 +180,7 @@ local reagentInfo = {
 	[139019] = {[37]=1,[23]=1,[29]=1,[25]=1,},
 	[150669] = {[31]=-1,[3]=-1,[37]=-1,[21]=1,},
 }
+WritCreater.reagentInfo = reagentInfo
 
 
 local function determinePotionResult(reagent1, reagent2, reagent3)
@@ -484,6 +494,25 @@ local function findMasterWritReagents(materialId, effect1, effect2, effect3)
 	end
 end
 
+-- Issue with U51 - one particular writ cannot be crafted
+local uncraftable={
+	[12] = true,
+	[24] = true,
+	[21] = true,
+}
+
+function WritCreater.isAlchemyWritCraftable(bag, slot)
+		local itemLink = GetItemLink(bag, slot)
+	local x = { ZO_LinkHandler_ParseLink(itemLink) }
+	local effect1 = tonumber(x[11])
+	local effect2 = tonumber(x[12])
+	local effect3 = tonumber(x[13])
+	if uncraftable[effect1] and uncraftable[effect2] and uncraftable[effect3] then
+		-- d("WARNING: The alchemy writ "..GetItemLink(bag, slot).." is uncraftable. This is a known ZOS issue that will be fixed, so hang onto it until then!")
+		return false
+	end
+	return true
+end
 
 function WritCreater.alchemySealedWrit(bag, slot, uniqueId)
 	local itemLink = GetItemLink(bag, slot)
@@ -492,6 +521,10 @@ function WritCreater.alchemySealedWrit(bag, slot, uniqueId)
 	local effect1 = tonumber(x[11])
 	local effect2 = tonumber(x[12])
 	local effect3 = tonumber(x[13])
+	if uncraftable[effect1] and uncraftable[effect2] and uncraftable[effect3] then
+		d("WARNING: The alchemy writ "..GetItemLink(bag, slot).." is uncraftable. This is a known ZOS issue that will be fixed, so hang onto it until then!")
+		return
+	end
 	local r1, r2, r3 = findMasterWritReagents(materialId, effect1, effect2, effect3)
 	-- d(getItemLinkFromItemId(r1))
 	-- d(getItemLinkFromItemId(r2))
@@ -514,7 +547,6 @@ function decodeEffects(encodedTraits)
 	local e1 = (math.floor(encodedTraits / 65536) % 64)
 	local e2 = (math.floor(encodedTraits / 256) % 64)
 	local e3 = (encodedTraits % 64)
-	d(e1, e2, e3)
 	return e1, e2, e3
 end
 
@@ -534,6 +566,12 @@ function WritCreater.alchemyMasterQuestAdded(journalIndex, name)
 		quantity = 1
 	end
 	local effect1, effect2, effect3 = decodeEffects(encodedTraits)
+	if uncraftable[effect1] and uncraftable[effect2] and uncraftable[effect3] then
+		d("WARNING: The currently active Alchemy Writ is not craftable! This is a known ZOS bug, that they will fix in the future.")
+		return
+	end
+
+
 	local r1, r2, r3 = findMasterWritReagents(materialId, effect1, effect2, effect3)
 	queueAlchemyMasterWrit(solvent, r1, r2, r3, quantity, journalIndex, name)
 end
