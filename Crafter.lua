@@ -37,6 +37,7 @@ local jewelryIndexRanges =
 	[5] = 40,
 }
 local shouldShowGamepadPrompt = true
+local pursuitCrafting
 
 local smithingCrafting
 
@@ -378,6 +379,8 @@ local function setupConditionsTable(quest, indexTableToUse)
 		["pattern"] = {},
 		["mats"] = {},
 	}
+	local conditionType
+	local _
 	for condition = 1, GetJournalQuestNumConditions(quest,1) do
 		conditionsTable["text"][condition], conditionsTable["cur"][condition], conditionsTable["max"][condition],_,conditionsTable["complete"][condition], _,_,conditionType = GetJournalQuestConditionInfo(quest, 1, condition)
 		local itemIdT, _, stationT = GetQuestConditionItemInfo(quest, 1, condition)
@@ -409,7 +412,7 @@ local function setupConditionsTable(quest, indexTableToUse)
 end
 
 
-function isCurrentStationsWritComplete()
+local function isCurrentStationsWritComplete()
 	local questIndex = WritCreater.writSearch()[GetCraftingInteractionType()]
 	for i = 0, 7 do
 		local text, _,_,_,_,_,_, conditionType = GetJournalQuestConditionInfo(questIndex, 1, i)
@@ -564,6 +567,7 @@ function smithingCrafting(quest, craftItems)
 	local matsRequired = {}
 	
 	local numMats
+	local _
 	
 	local conditions  = setupConditionsTable(quest, indexTableToUse)
 	
@@ -780,6 +784,7 @@ local function enchantCrafting(quest,add)
 		["type"] = {},
 	}
 	local incomplete = false
+	local _
 	for i = 1, numConditions do
 		local deliverString = myLower(WritCreater.writCompleteStrings()["Deliver"]) or "deliver"
 		local requiredItemId,materialId = GetQuestConditionItemInfo(quest,1,i)

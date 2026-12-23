@@ -276,6 +276,7 @@ function WritCreater.alchemyWrit(solvent, reagents, requiredItemId, quantity, cr
 			out(WritCreater.strings['alchemyMissing'](missing))
 		end
 		
+		local shouldShowGamepadPrompt
 		if craftingWrits then
 			out(getOut().."\n"..WritCreater.strings.crafting)
 			shouldShowGamepadPrompt = false

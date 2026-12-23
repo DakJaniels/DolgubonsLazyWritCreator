@@ -1127,7 +1127,7 @@ local specialBoxes =
 	"|H1:item:204459:124:1:0:0:0:2026:0:0:0:0:0:0:0:1:0:0:1:0:0:0|h|h",
 }
 for i = 1, #specialBoxes do
-	anniversaryBox = GetItemLinkName(specialBoxes[i]) -- anniversary box/jubilee
+	local anniversaryBox = GetItemLinkName(specialBoxes[i]) -- anniversary box/jubilee
 	anniversaryBox = string.gsub(anniversaryBox, "%(","%%%(")
 	anniversaryBox = string.gsub(anniversaryBox, "%)","%%%)")
 	WritCreater.boxNames[anniversaryBox] = {0, 0}

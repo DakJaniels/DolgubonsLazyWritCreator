@@ -1557,7 +1557,7 @@ local function LAMtoHASDropdownConverter(option, controlTable)
 	addToControlTable(newOption, controlTable)
 end
 local function LamToHASDividerConverter(entry, controlTable, optionalLabel)
-    newOption = {
+    local newOption = {
         type = LibHarvensAddonSettings.ST_SECTION,
         label = "",
         LHASName = entry.LHASName,
