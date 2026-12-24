@@ -267,7 +267,7 @@ function WritCreater.alchemyWrit(solvent, reagents, requiredItemId, quantity, cr
 	if solvent and solvent.itemId and minCombo then
 		local missing = {}
 		for k, stockItemIdCheck in pairs({solvent.itemId, minCombo[1], minCombo[2]}) do
-			local bag, slot = findItemLocationById(solvent.itemId)
+			local bag, slot = WritCreater.LLCInteraction.findItemLocationById(solvent.itemId)
 			if not bag then
 				missing[stockItemIdCheck] = true
 			end
@@ -284,7 +284,7 @@ function WritCreater.alchemyWrit(solvent, reagents, requiredItemId, quantity, cr
 			shouldShowGamepadPrompt = true
 		end
 		WritCreater.gpCraftOutOriginalText = getOut()
-		local factor = GetAlchemyResultQuantity(findItemLocationById(solvent.itemId))
+		local factor = GetAlchemyResultQuantity(WritCreater.LLCInteraction.findItemLocationById(solvent.itemId))
 		-- DolgubonsWritsBackdropCraft:SetHidden(craftingWrits)
 		if WritCreater:GetSettings().consumableMultiplier == 25 and GetJournalQuestType(journalIndex) ~= QUEST_TYPE_HOLIDAY_EVENT then
 			if factor == 4 then
