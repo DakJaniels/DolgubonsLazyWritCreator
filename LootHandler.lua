@@ -430,7 +430,7 @@ local function shouldOpenContainer(bag, slot)
 	if FindFirstEmptySlotInBag(BAG_BACKPACK) == nil then return false end
 
 	local itemName = GetItemName(bag, slot)
-	if WritCreater.boxNames[itemName] and WritCreater.boxNames[itemName][1] == 0 and not WritCreater:GetSettings().lootJubileeBoxes then return false end
+	if WritCreater.boxNames[itemName] and WritCreater.boxNames[itemName][2] == 0 and not WritCreater:GetSettings().lootJubileeBoxes then return false end
 
 	if containerHasTransmute[slot] then return false end
 
